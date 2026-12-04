@@ -1,0 +1,7 @@
+.{
+    .name = .release_consumer,
+    .fingerprint = 0x2b5bec46c5ef6412,
+    .version = "0.0.0",
+    .dependencies = .{},
+    .paths = .{ "build.zig", "build.zig.zon", "main.zig" },
+}

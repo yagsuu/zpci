@@ -1,0 +1,9 @@
+.zig-cache/
+zig-out/
+/zig-pkg/
+/candidate/
+
+__pycache__/
+*.pyc
+.ruff_cache/
+.venv/

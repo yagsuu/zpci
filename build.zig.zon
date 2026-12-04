@@ -1,0 +1,20 @@
+.{
+    .name = .zpci,
+    .fingerprint = 0xb89162c052736aa,
+    .version = "0.2.1",
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .zstdx = .{
+            .url = "https://github.com/yagsuu/zstdx/archive/refs/tags/v0.8.0.tar.gz",
+            .hash = "zstdx-0.8.0-pDc2Rt7VGQAQBGW8NsXDZ1akUAAPZ1oEY5noAvIl8FTc",
+        },
+    },
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "build",
+        "src",
+        "test",
+        "docs",
+    },
+}

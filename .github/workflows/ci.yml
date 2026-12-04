@@ -1,0 +1,62 @@
+name: Release CI
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to validate (for example, v0.2.0)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out workflow tooling
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+
+      - name: Install pinned Zig
+        uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29
+        with:
+          version: '0.17.1'
+          use-cache: false
+          use-tool-cache: false
+
+      - name: Verify immutable Release and external consumer
+        env:
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+          EVENT_SHA: ${{ github.event_name == 'push' && github.sha || '' }}
+          REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          arguments=()
+          if [[ -n "$EVENT_SHA" ]]; then
+            arguments+=(--event-sha "$EVENT_SHA")
+          fi
+
+          python3 tools/verify.py release \
+            --repository "$REPOSITORY" --tag "$RELEASE_TAG" \
+            "${arguments[@]}" --output "$RUNNER_TEMP/release"
+
+          cat "$RUNNER_TEMP/release/release-summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload verification evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-validation
+          path: |
+            ${{ runner.temp }}/release/release-manifest.json
+            ${{ runner.temp }}/release/release-report.json
+            ${{ runner.temp }}/release/release-summary.md
+          if-no-files-found: error
